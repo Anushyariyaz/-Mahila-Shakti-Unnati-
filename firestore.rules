@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isMemberOfGroup(groupId) {
+      return isSignedIn() && (
+        get(/databases/$(database)/documents/groups/$(groupId)).data.adminId == request.auth.uid ||
+        exists(/databases/$(database)/documents/groups/$(groupId)/collaborators/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if request.auth.uid == userId;
+    }
+
+    // Groups
+    match /groups/{groupId} {
+      allow create: if isSignedIn();
+      allow read: if isMemberOfGroup(groupId);
+      allow update: if isSignedIn() && (
+        get(/databases/$(database)/documents/groups/$(groupId)).data.adminId == request.auth.uid
+      );
+    }
+
+    // Subcollections under groups
+    match /groups/{groupId}/collaborators/{userId} {
+      allow read: if isMemberOfGroup(groupId);
+      allow write: if isMemberOfGroup(groupId) && get(/databases/$(database)/documents/groups/$(groupId)).data.adminId == request.auth.uid;
+    }
+
+    match /groups/{groupId}/members/{memberId} {
+      allow read, write: if isMemberOfGroup(groupId);
+    }
+
+    match /groups/{groupId}/savings/{savingId} {
+      allow read, write: if isMemberOfGroup(groupId);
+    }
+
+    match /groups/{groupId}/loans/{loanId} {
+      allow read, write: if isMemberOfGroup(groupId);
+    }
+  }
+}

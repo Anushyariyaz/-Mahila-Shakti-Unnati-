@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile tied to Firebase Auth",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "groupId": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "member"] }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "Group": {
+      "title": "SHG Group",
+      "description": "A Self-Help Group unit",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "adminId": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "name", "adminId", "inviteCode", "createdAt"]
+    },
+    "Member": {
+      "title": "Group Member",
+      "description": "A member belonging to a specific group",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "groupId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "groupId", "name", "phone", "createdAt"]
+    },
+    "Savings": {
+      "title": "Savings Entry",
+      "description": "Weekly savings record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "groupId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "amount": { "type": "number" },
+        "weekStarting": { "type": "string" },
+        "datePaid": { "type": "number" }
+      },
+      "required": ["id", "groupId", "memberId", "amount", "weekStarting", "datePaid"]
+    },
+    "Loan": {
+      "title": "Loan Record",
+      "description": "Loan and repayment details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "groupId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "amount": { "type": "number" },
+        "interestRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "paid"] },
+        "dateDisbursed": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "groupId", "memberId", "amount", "interestRate", "status", "dateDisbursed"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "groups/{groupId}": {
+      "schema": "Group",
+      "description": "SHG group data"
+    },
+    "groups/{groupId}/members/{memberId}": {
+      "schema": "Member",
+      "description": "Members of a specific group"
+    },
+    "groups/{groupId}/savings/{savingId}": {
+      "schema": "Savings",
+      "description": "Savings records for a specific group"
+    },
+    "groups/{groupId}/loans/{loanId}": {
+      "schema": "Loan",
+      "description": "Loan records for a specific group"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Mahila-Shakti Unnati",
+  "description": "A digital micro-finance ledger for Women Self-Help Groups (SHGs) to track savings, manage loans, and get AI-powered financial insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
